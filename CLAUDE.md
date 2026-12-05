@@ -322,3 +322,26 @@ nvim +Lazy sync +q
 ```
 
 The configuration prioritizes muscle memory development through consistent navigation patterns and instant context switching for maximum development efficiency.
+
+### Rex on macOS
+
+- `.config/rex/init.lua` preserves Ctrl-S sequences and Alt pane/tab navigation.
+- `bash_functions/rex.bash` finds the app-managed CLI and supplies `t`'s Rex backend.
+- In a native Rex terminal, `t [project]` finds/creates and selects a session;
+  `ft` picks an existing session. Set `REX_CLIENT` to choose a client when needed.
+- `twc`, `tws`, and `twsync` open named Rex tabs in the current session. Keep one
+  session per repository. Inside tmux these helpers continue to use tmux.
+- `twd` removes the Git worktree but leaves a native Rex tab open; close it manually.
+- Rex resizing uses percentages. Repeat resize prefixes, or hold Alt+Shift+hjkl.
+  Alt-m opens Rex's session switcher. Native copy mode and clipboard replace xclip.
+- Unsupported tmux behaviors (last-window, layout cycling, synchronized panes,
+  F12 passthrough, and plugin/status-bar configuration) are not mapped.
+- Validate with `rex config check .config/rex/init.lua`, reload with
+  `rex config reload`, then manually check Ctrl-S c, Alt-hjkl, Alt-1, Alt-z,
+  Ctrl-S Enter, and worktree switching in a disposable project.
+
+Run `mise run setup:rex-font` to match Alacritty: Hack Nerd Font Regular, 14 pt,
+with bold and italic enabled. Enable Remote Control in Rex Settings > General
+first; set `REX_CLIENT` if the Mac client is not named "Mac Mini". Typography is
+an app setting; `init.lua` does not currently configure it. Hammerspoon Cmd-Enter
+toggles Rex.

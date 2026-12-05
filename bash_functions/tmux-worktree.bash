@@ -5,9 +5,12 @@ twc() {
     local repo_root=$(git worktree list | head -1 | awk '{print $1}')
     local worktree_path="$repo_root/.worktrees/$branch"
     
-    ~/code/dotfiles/git-commands/git-wt cr "$branch"
+    ~/code/dotfiles/git-commands/git-wt cr "$branch" || return
+    [ -d "$worktree_path" ] || return 1
     
-    if [ -n "$TMUX" ]; then
+    if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
+        rex_worktree_window "$branch" "$worktree_path"
+    elif [ -n "${TMUX:-}" ]; then
         if ! tmux list-windows -F '#W' | grep -q "^${branch}$"; then
             tmux new-window -n "$branch" -c "$worktree_path"
         else
@@ -25,9 +28,11 @@ tws() {
         worktree_path="$repo_root"
     fi
     
-    cd "$worktree_path"
+    cd "$worktree_path" || return
     
-    if [ -n "$TMUX" ]; then
+    if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
+        rex_worktree_window "$branch" "$worktree_path"
+    elif [ -n "${TMUX:-}" ]; then
         if ! tmux list-windows -F '#W' | grep -q "^${branch}$"; then
             tmux new-window -n "$branch" -c "$worktree_path"
         else
@@ -39,7 +44,8 @@ tws() {
 twd() {
     local branch="$1"
     
-    if [ -n "$TMUX" ] && tmux list-windows -F '#W' | grep -q "^${branch}$"; then
+    # Native Rex tabs remain open so deletion cannot close this shell mid-command.
+    if [ -n "${TMUX:-}" ] && tmux list-windows -F '#W' | grep -q "^${branch}$"; then
         tmux kill-window -t ":$branch"
     fi
     
@@ -57,7 +63,9 @@ twsync() {
         for worktree_path in "$repo_root"/.worktrees/*/; do
             if [ -d "$worktree_path" ]; then
                 local branch=$(basename "$worktree_path")
-                if ! tmux list-windows -F '#W' | grep -q "^${branch}$"; then
+                if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
+                    rex_worktree_window "$branch" "$worktree_path" true || return
+                elif ! tmux list-windows -F '#W' | grep -q "^${branch}$"; then
                     tmux new-window -n "$branch" -c "$worktree_path"
                 fi
             fi

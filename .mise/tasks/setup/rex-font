@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Match Rex Mac typography to Alacritty (requires Remote Control)"
+set -euo pipefail
+source "$(cd "$(dirname "$0")/../../.." && pwd)/bash_functions/rex.bash"
+client="${REX_CLIENT:-Mac Mini}"
+rex -C "$client" do client.setting.terminal.typography.font value='Hack Nerd Font'
+rex -C "$client" do client.setting.terminal.typography.style value=Regular
+rex -C "$client" do client.setting.terminal.typography.size value=14
+rex -C "$client" do client.setting.terminal.advanced_fonts.bold_italic value=both

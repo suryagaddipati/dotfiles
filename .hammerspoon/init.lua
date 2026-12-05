@@ -2,7 +2,7 @@ hs.allowAppleScript(true)
 
 local appShortcuts = {
     { mods = { "cmd" }, key = "b", app = "Google Chrome" },
-    { mods = { "cmd" }, key = "return", app = "Alacritty" },
+    { mods = { "cmd" }, key = "return", app = "Rex" },
     { mods = { "cmd" }, key = "g", app = "ChatGPT" },
     { mods = { "cmd" }, key = "d", app = "Codex" },
     { mods = { "cmd" }, key = "m", app = "Music" },

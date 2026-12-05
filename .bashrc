@@ -94,7 +94,7 @@ alias g='git'
 alias cc='claude agents --dangerously-skip-permissions'
 
 # tmux shortcuts
-alias t='tmux_smart_session'
+alias t='terminal_smart_session'
 
 # git auto-commit alias
 alias git-autocommit="$HOME/code/dotfiles/git-auto-commit.sh"
@@ -229,6 +229,11 @@ fi
 # Source git-wt wrapper for proper cd handling
 if [ -f ~/code/dotfiles/git-wt-wrapper.bash ]; then
     . ~/code/dotfiles/git-wt-wrapper.bash
+fi
+
+# Source Rex helpers before the shared worktree functions
+if [ -f ~/code/dotfiles/bash_functions/rex.bash ]; then
+    . ~/code/dotfiles/bash_functions/rex.bash
 fi
 
 # Source tmux-worktree functions

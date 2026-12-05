@@ -74,6 +74,17 @@ if command -v fzf >/dev/null 2>&1; then
     
     # Fuzzy tmux session management
     ft() {
+        if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
+            if [ $# -gt 0 ]; then
+                rex_smart_session "$@"
+            else
+                local selected session_id
+                selected=$(rex ls --json | jq -r '.sessions[] | [.session_id, .label] | @tsv' | fzf --delimiter=$'\t' --with-nth=2 --prompt="Rex Session> ") || return
+                session_id="${selected%%$'\t'*}"
+                [ -z "$session_id" ] || rex_select_session "$session_id"
+            fi
+            return
+        fi
         if [ $# -eq 0 ]; then
             # Show existing sessions and allow selection
             local session=$(tmux list-sessions -F "#{session_name}" 2>/dev/null | fzf --prompt="Tmux Session> " --header="[Enter:attach] [Ctrl-c:cancel]")
