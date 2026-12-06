@@ -1,6 +1,6 @@
 #!/bin/bash
 
 # Source Claude helper functions
-source ~/code/dotfiles/bash_functions/claude-functions.bash
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/bash_functions/claude-functions.bash"
 
 run_claude "create a git commit" "text" "Bash"

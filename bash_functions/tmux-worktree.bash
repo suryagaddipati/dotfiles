@@ -1,11 +1,13 @@
 #!/bin/bash
 
+GIT_WT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/git-commands/git-wt"
+
 twc() {
     local branch="$1"
     local repo_root=$(git worktree list | head -1 | awk '{print $1}')
     local worktree_path="$repo_root/.worktrees/$branch"
     
-    ~/code/dotfiles/git-commands/git-wt cr "$branch" || return
+    "$GIT_WT" cr "$branch" || return
     [ -d "$worktree_path" ] || return 1
     
     if [ -n "${REX_BLOCK:-}" ] && [ -z "${TMUX:-}" ]; then
@@ -49,11 +51,11 @@ twd() {
         tmux kill-window -t ":$branch"
     fi
     
-    ~/code/dotfiles/git-commands/git-wt d "$branch"
+    "$GIT_WT" d "$branch"
 }
 
 twl() {
-    ~/code/dotfiles/git-commands/git-wt l
+    "$GIT_WT" l
 }
 
 twsync() {

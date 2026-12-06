@@ -22,11 +22,12 @@ else
     printf "${GREEN}TPM already installed${NC}\n"
 fi
 
-# Link tmux config if not already linked
+# tmux reads $XDG_CONFIG_HOME/tmux/tmux.conf natively, so remove any stale
+# ~/.tmux.conf symlink that points into this repo (real user files are kept)
 DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
-if [ ! -e "$HOME_DIR/.tmux.conf" ] && [ -f "$DOTFILES_DIR/.config/tmux/tmux.conf" ]; then
-    printf "${YELLOW}Linking tmux configuration...${NC}\n"
-    ln -sf "$DOTFILES_DIR/.config/tmux/tmux.conf" "$HOME_DIR/.tmux.conf"
+if [ -L "$HOME_DIR/.tmux.conf" ] && [ "$(readlink "$HOME_DIR/.tmux.conf")" = "$DOTFILES_DIR/.config/tmux/tmux.conf" ]; then
+    printf "${YELLOW}Removing stale ~/.tmux.conf symlink...${NC}\n"
+    rm "$HOME_DIR/.tmux.conf"
 fi
 
 # Set TMUX_PLUGIN_MANAGER_PATH for plugin installation
@@ -34,14 +35,14 @@ export TMUX_PLUGIN_MANAGER_PATH="$HOME_DIR/.tmux/plugins/"
 
 # Install or update plugins only if tmux is available and configured
 if command -v tmux >/dev/null 2>&1; then
-    if [ -f "$HOME_DIR/.tmux.conf" ]; then
+    if [ -f "$HOME_DIR/.config/tmux/tmux.conf" ]; then
         printf "${YELLOW}Installing/updating tmux plugins...${NC}\n"
         tmux start-server
         tmux new-session -d -s __tpm_install 2>/dev/null || true
-        tmux source-file "$HOME_DIR/.tmux.conf"
+        tmux source-file "$HOME_DIR/.config/tmux/tmux.conf"
         "$HOME_DIR/.tmux/plugins/tpm/bin/install_plugins"
         tmux kill-session -t __tpm_install 2>/dev/null || true
-        tmux source-file "$HOME_DIR/.tmux.conf" 2>/dev/null || true
+        tmux source-file "$HOME_DIR/.config/tmux/tmux.conf" 2>/dev/null || true
         printf "${GREEN}Tmux setup complete${NC}\n"
     else
         printf "${YELLOW}Tmux config not found, plugins will install on first tmux start${NC}\n"
