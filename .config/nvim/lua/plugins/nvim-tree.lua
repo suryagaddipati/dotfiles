@@ -6,7 +6,7 @@ return {
     "nvim-tree/nvim-web-devicons",
   },
   keys = {
-    { '<leader>p', '<cmd>NvimTreeToggle<cr>', desc = 'Toggle nvim-tree' },
+    { '<leader>f', '<cmd>NvimTreeToggle<cr>', desc = 'Toggle file tree' },
   },
   config = function()
     require("nvim-tree").setup({

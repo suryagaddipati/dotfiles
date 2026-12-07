@@ -15,7 +15,7 @@ return {
       desc = 'Git status (diffview)'
     },
     { '<leader>gH', '<cmd>DiffviewFileHistory<cr>', desc = 'Git file history' },
-    { '<leader>gf', '<cmd>DiffviewToggleFiles<cr>', desc = 'Git files panel' },
+    { '<leader>gv', '<cmd>DiffviewToggleFiles<cr>', desc = 'Git files panel' },
   },
   config = function()
     local actions = require('diffview.actions')

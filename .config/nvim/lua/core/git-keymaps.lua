@@ -207,7 +207,7 @@ keymap('n', '<leader>gwl', function()
   for _, wt in ipairs(worktrees) do
     local is_active = (wt.path == current_wt_output)
     local marker = is_active and '● ' or '  '
-    local format_string = is_active and '%s%-18s %-30s %s' or '%s%-18s %-30s %s'
+    local format_string = '%s%-18s %-30s %s'
     
     table.insert(items, string.format(format_string,
       marker, wt.name, wt.branch or '(detached)', wt.commit or ''))
@@ -238,7 +238,7 @@ keymap('n', '<leader>gwl', function()
 end, { desc = 'List git worktrees' })
 
 -- Sync tmux windows with worktrees
-keymap('n', '<leader>gwS', function()
+keymap('n', '<leader>gwsync', function()
   if not vim.env.TMUX then
     vim.notify('Not in a tmux session', vim.log.levels.WARN)
     return
@@ -253,4 +253,4 @@ keymap('n', '<leader>gf', function() require('fzf-lua').git_files() end, { desc 
 keymap('n', '<leader>gs', function() require('fzf-lua').git_status() end, { desc = 'Git status' })
 keymap('n', '<leader>gl', function() require('fzf-lua').git_commits() end, { desc = 'Git log' })
 keymap('n', '<leader>gL', function() require('fzf-lua').git_bcommits() end, { desc = 'Git log (current file)' })
-keymap('n', '<leader>gb', function() require('fzf-lua').git_branches() end, { desc = 'Git branches' })
+keymap('n', '<leader>gF', function() require('fzf-lua').git_branches() end, { desc = 'Git branches' })

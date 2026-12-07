@@ -27,8 +27,7 @@ keymap({ 'i', 's' }, '<C-]>', skip_closer, { silent = true, desc = 'Skip closing
 
 keymap('i', 'jj', '<Esc>', { noremap = true, silent = true, desc = 'Exit insert mode' })
 keymap('i', 'jk', '<Esc>', { noremap = true, silent = true, desc = 'Exit insert mode' })
-keymap('i', '<C-;>', '<C-o>a')
-keymap('i', '<C-e>', '<C-o>$', { noremap = true, silent = true, desc = 'Move to end of line' })
+keymap('i', '<C-;>', '<C-o>a', { noremap = true, silent = true, desc = 'Insert after cursor' })
 keymap('i', '<C-a>', '<C-o>^', { noremap = true, silent = true, desc = 'Move to start of line' })
 keymap('i', '<C-b>', '<Left>', { noremap = true, silent = true, desc = 'Move left one character' })
 keymap('i', '<C-f>', '<Right>', { noremap = true, silent = true, desc = 'Move right one character' })
@@ -37,12 +36,11 @@ keymap('t', 'jj', '<C-\\><C-n>', { noremap = true, silent = true, desc = 'Exit t
 keymap('t', 'jk', '<C-\\><C-n>', { noremap = true, silent = true, desc = 'Exit terminal mode' })
 keymap('t', '<Esc>', '<C-\\><C-n>', { noremap = true, silent = true, desc = 'Exit terminal mode' })
 
-keymap('n', '<leader>w', '<cmd>w<cr>')
-keymap('n', '<leader>q', '<cmd>q<cr>')
-keymap('n', '<leader>x', '<cmd>wa<cr><cmd>qa!<cr>')
-keymap('n', '<leader>X', '<cmd>qa!<cr>', { desc = 'Force quit without saving' })
-keymap('n', '<leader>/', '<cmd>noh<cr>')
-keymap('n', '<leader>h', '<cmd>noh<cr>')
+keymap('n', '<leader>w', '<cmd>w<cr>', { silent = true, desc = 'Write file' })
+keymap('n', '<leader>q', '<cmd>q<cr>', { silent = true, desc = 'Quit' })
+keymap('n', '<leader>x', '<cmd>wa<cr><cmd>qa!<cr>', { silent = true, desc = 'Save and quit' })
+keymap('n', '<leader>X', '<cmd>qa!<cr>', { silent = true, desc = 'Force quit without saving' })
+keymap('n', '<leader>h', '<cmd>noh<cr>', { silent = true, desc = 'Clear search highlights' })
 
 keymap('n', '<C-h>', '<C-w>h')
 keymap('n', '<C-j>', '<C-w>j')
@@ -50,10 +48,10 @@ keymap('n', '<C-k>', '<C-w>k')
 keymap('n', '<C-l>', '<C-w>l')
 
 -- Window resizing
-keymap('n', '<leader>+', '<cmd>resize -4<cr>')
-keymap('n', '<leader>-', '<cmd>resize +4<cr>')
-keymap('n', '<leader>>', '<cmd>vertical resize -10<cr>')
-keymap('n', '<leader><', '<cmd>vertical resize +10<cr>')
+keymap('n', '<leader>+', '<cmd>resize +4<cr>', { silent = true, desc = 'Grow window' })
+keymap('n', '<leader>-', '<cmd>resize -4<cr>', { silent = true, desc = 'Shrink window' })
+keymap('n', '<leader>>', '<cmd>vertical resize +10<cr>', { silent = true, desc = 'Grow width' })
+keymap('n', '<leader><', '<cmd>vertical resize -10<cr>', { silent = true, desc = 'Shrink width' })
 
 -- Buffer navigation (vim-standard approach)
 keymap('n', '<C-^>', '<cmd>b#<cr>', { desc = 'Switch to last buffer' })
@@ -94,10 +92,6 @@ keymap('n', 'J', function()
   vim.api.nvim_win_set_cursor(0, cursor_pos)
 end, { desc = 'Smart line join (preserve cursor)' })
 
--- Better text objects and manipulation
-keymap('n', '<leader>cc', 'gcc', { desc = 'Comment line', remap = true })
-keymap('v', '<leader>cc', 'gc', { desc = 'Comment selection', remap = true })
-
 -- Quick word/WORD deletion and change
 keymap('n', 'dw', 'diw', { desc = 'Delete inner word' })
 keymap('n', 'cw', 'ciw', { desc = 'Change inner word' })
@@ -109,8 +103,8 @@ keymap('n', '>', '>>', { desc = 'Indent line' })
 keymap('n', '<', '<<', { desc = 'Unindent line' })
 
 -- Quick line duplication
-keymap('n', '<leader>ld', 'yyp', { desc = 'Duplicate line down' })
-keymap('n', '<leader>lu', 'yyP', { desc = 'Duplicate line up' })
+keymap('n', '<leader>p', 'yyp', { desc = 'Duplicate line down' })
+keymap('n', '<leader>P', 'yyP', { desc = 'Duplicate line up' })
 
 -- Move lines up/down
 keymap('n', '<A-j>', ':m .+1<CR>==', { desc = 'Move line down' })
@@ -149,12 +143,10 @@ keymap('n', '<leader>mg', function()
   end
 end, { desc = 'Preview markdown with glow' })
 
-keymap('n', '<leader>gc', ':ToggleTerm direction=float<CR>git commit<CR>', { desc = 'Git Commit' })
-
 -- Convenience features and quality of life improvements
-keymap('n', '<leader>cd', ':cd %:p:h<CR>:pwd<CR>', { desc = 'Change to file directory' })
-keymap('n', '<leader>cp', ':let @+ = expand("%:p")<CR>', { desc = 'Copy file path to clipboard' })
-keymap('n', '<leader>cf', ':let @+ = expand("%:t")<CR>', { desc = 'Copy filename to clipboard' })
+keymap('n', '<leader>Fd', ':cd %:p:h<CR>:pwd<CR>', { desc = 'Change to file directory' })
+keymap('n', '<leader>Fp', ':let @+ = expand("%:p")<CR>', { desc = 'Copy file path to clipboard' })
+keymap('n', '<leader>fn', ':let @+ = expand("%:t")<CR>', { desc = 'Copy filename to clipboard' })
 
 -- Quick list navigation
 keymap('n', ']q', ':cnext<CR>zz', { desc = 'Next quickfix item' })
@@ -168,9 +160,7 @@ keymap('n', '<leader>wa', ':wa<CR>', { desc = 'Save all windows' })
 keymap('n', '<leader>wA', ':wa!<CR>', { desc = 'Force save all windows' })
 
 -- Toggle settings
-keymap('n', '<leader>tn', ':set number!<CR>', { desc = 'Toggle line numbers' })
-keymap('n', '<leader>tr', ':set relativenumber!<CR>', { desc = 'Toggle relative numbers' })
-keymap('n', '<leader>tw', ':set wrap!<CR>', { desc = 'Toggle word wrap' })
-keymap('n', '<leader>ts', ':set spell!<CR>', { desc = 'Toggle spell check' })
-
-keymap('t', '<Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
+keymap('n', '<leader>tn', ':set number!<CR>', { silent = true, desc = 'Toggle line numbers' })
+keymap('n', '<leader>tr', ':set relativenumber!<CR>', { silent = true, desc = 'Toggle relative numbers' })
+keymap('n', '<leader>tw', ':set wrap!<CR>', { silent = true, desc = 'Toggle word wrap' })
+keymap('n', '<leader>ts', ':set spell!<CR>', { silent = true, desc = 'Toggle spell check' })

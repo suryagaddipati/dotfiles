@@ -47,34 +47,34 @@ return {
     local map = vim.keymap.set
     
     -- Main workflow
-    map("n", "<leader>lm", "<cmd>Leet<CR>", { desc = "LeetCode Menu" })
-    map("n", "<leader>ll", "<cmd>Leet list<CR>", { desc = "Problem List" })
-    map("n", "<leader>ld", "<cmd>Leet daily<CR>", { desc = "Daily Problem" })
-    map("n", "<leader>lr", "<cmd>Leet random<CR>", { desc = "Random Problem" })
-    map("n", "<leader>lrm", "<cmd>Leet random difficulty=medium<CR>", { desc = "Random Medium Problem" })
-    map("n", "<leader>lrh", "<cmd>Leet random difficulty=hard<CR>", { desc = "Random Hard Problem" })
+    map("n", "<leader>jm", "<cmd>Leet<CR>", { desc = "LeetCode Menu" })
+    map("n", "<leader>jl", "<cmd>Leet list<CR>", { desc = "Problem List" })
+    map("n", "<leader>jd", "<cmd>Leet daily<CR>", { desc = "Daily Problem" })
+    map("n", "<leader>jr", "<cmd>Leet random<CR>", { desc = "Random Problem" })
+    map("n", "<leader>jrm", "<cmd>Leet random difficulty=medium<CR>", { desc = "Random Medium Problem" })
+    map("n", "<leader>jrh", "<cmd>Leet random difficulty=hard<CR>", { desc = "Random Hard Problem" })
 
     -- Testing and submission
-    map("n", "<leader>lT", "<cmd>Leet test<CR>", { desc = "Test Solution" })
-    map("n", "<leader>lS", "<cmd>Leet submit<CR>", { desc = "Submit Solution" })
-    map("n", "<leader>lc", "<cmd>Leet console<CR>", { desc = "Open Console" })
+    map("n", "<leader>jT", "<cmd>Leet test<CR>", { desc = "Test Solution" })
+    map("n", "<leader>jS", "<cmd>Leet submit<CR>", { desc = "Submit Solution" })
+    map("n", "<leader>jc", "<cmd>Leet console<CR>", { desc = "Open Console" })
     
     -- Problem info and management
-    map("n", "<leader>li", "<cmd>Leet info<CR>", { desc = "Problem Info" })
-    map("n", "<leader>ly", "<cmd>Leet yank<CR>", { desc = "Yank Solution" })
-    map("n", "<leader>lo", "<cmd>Leet open<CR>", { desc = "Open in Browser" })
-    map("n", "<leader>lb", "<cmd>Leet tabs<CR>", { desc = "Problem Tabs" })
+    map("n", "<leader>ji", "<cmd>Leet info<CR>", { desc = "Problem Info" })
+    map("n", "<leader>jy", "<cmd>Leet yank<CR>", { desc = "Yank Solution" })
+    map("n", "<leader>jo", "<cmd>Leet open<CR>", { desc = "Open in Browser" })
+    map("n", "<leader>jb", "<cmd>Leet tabs<CR>", { desc = "Problem Tabs" })
     
     -- Code operations
-    map("n", "<leader>lz", "<cmd>Leet reset<CR>", { desc = "Reset Code" })
-    map("n", "<leader>lf", "<cmd>Leet fold<CR>", { desc = "Fold Imports" })
-    map("n", "<leader>lg", "<cmd>Leet lang<CR>", { desc = "Change Language" })
+    map("n", "<leader>jz", "<cmd>Leet reset<CR>", { desc = "Reset Code" })
+    map("n", "<leader>jf", "<cmd>Leet fold<CR>", { desc = "Fold Imports" })
+    map("n", "<leader>jg", "<cmd>Leet lang<CR>", { desc = "Change Language" })
     
     -- UI toggles
-    map("n", "<leader>lh", "<cmd>Leet desc toggle<CR>", { desc = "Toggle Description" })
-    map("n", "<leader>lj", "<cmd>Leet desc stats<CR>", { desc = "Toggle Stats" })
+    map("n", "<leader>jh", "<cmd>Leet desc toggle<CR>", { desc = "Toggle Description" })
+    map("n", "<leader>jj", "<cmd>Leet desc stats<CR>", { desc = "Toggle Stats" })
     
     -- Session management
-    map("n", "<leader>lx", "<cmd>Leet exit<CR>", { desc = "Exit LeetCode" })
+    map("n", "<leader>jx", "<cmd>Leet exit<CR>", { desc = "Exit LeetCode" })
   end,
 }

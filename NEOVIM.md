@@ -82,12 +82,12 @@ backup = false          -- Disable backup files
 
 ## 📦 Plugin Ecosystem
 
-### 🔍 **Telescope** - Fuzzy Finder
+### 🔍 **fzf-lua** - Fuzzy Finder
 **Purpose**: Fast file and content searching across the project
 
 ```lua
-<leader>f    -- Live grep (search text in files)
-<leader>p    -- Find files by name
+<leader>o    -- Find files (git files in repos, else all files)
+<leader>e    -- Live grep (search text in files)
 <leader>b    -- Search open buffers
 <leader>hr   -- Recent files history
 ```
@@ -98,7 +98,7 @@ backup = false          -- Disable backup files
 **Purpose**: Visual file system navigation with git integration
 
 ```lua
-<leader>e    -- Toggle file tree
+<leader>f    -- Toggle file tree
 
 -- Within nvim-tree:
 l            -- Open file/expand directory
@@ -186,14 +186,18 @@ jk           -- Exit terminal mode (alternative)
 ```lua
 <leader>g*   -- Git operations namespace
 <leader>gb   -- Git blame current line
-<leader>gp   -- Preview git hunk
-<leader>gn   -- Next hunk with preview
-<leader>gN   -- Previous hunk with preview
-<leader>gs   -- Stage current hunk
-<leader>gS   -- Stage entire buffer (handles new files)
-<leader>gu   -- Undo stage hunk
-<leader>gd   -- Reset git hunk
+<leader>ghp  -- Preview git hunk
+<leader>ghn  -- Next hunk with preview
+<leader>ghN  -- Previous hunk with preview
+<leader>ghs  -- Stage current hunk
+<leader>ghS  -- Stage entire buffer (handles new files)
+<leader>ghu  -- Undo stage hunk
+<leader>ghd  -- Reset git hunk
 <leader>gc   -- Auto-commit with AI-generated message
+<leader>gf   -- Git files (fzf)
+<leader>gF   -- Git branches (fzf)
+<leader>gv   -- Diffview: toggle files panel
+<leader>gwsync -- Sync tmux windows with worktrees
 ```
 
 **Features**: Visual git indicators, hunk navigation, intelligent staging
@@ -279,17 +283,17 @@ n/N               -- Centered search navigation
 
 ### Plugin-Specific Keybindings
 
-#### Telescope (Fuzzy Finding)
+#### fzf-lua (Fuzzy Finding)
 ```lua
-<leader>f         -- Live grep search
-<leader>p         -- Find files
+<leader>o         -- Find files (git files in repos)
+<leader>e         -- Live grep search
 <leader>b         -- Find buffers
 <leader>hr        -- Recent files
 ```
 
 #### File Management
 ```lua
-<leader>e         -- Toggle nvim-tree
+<leader>f         -- Toggle file tree
 ```
 
 #### Terminal
@@ -399,20 +403,20 @@ FileType python      -- 4-space indentation for Python files
 
 ### Code-Search-Edit Cycle
 ```bash
-<leader>f TODO       # Search for "TODO" across project
+<leader>e TODO       # Search for "TODO" across project
 <Enter>              # Open file with TODO
 gd                   # Go to definition of symbol
 <leader>ca           # Apply code action/fix
 <leader>w            # Save file
-<leader>f            # Search for next TODO
+<leader>e            # Search for next TODO
 ```
 
 ### Git Workflow
 ```bash
-<leader>gS           # Stage entire buffer
+<leader>ghs          # Stage specific hunk
+<leader>ghS          # Stage entire buffer
+<leader>ghp          # Preview next change
 <leader>gc           # Auto-commit with AI message
-<leader>gp           # Preview next change
-<leader>gs           # Stage specific hunk
 ```
 
 ### AI-Assisted Development
@@ -426,8 +430,8 @@ gd                   # Go to definition of symbol
 
 ### Multi-File Project Navigation
 ```bash
-<leader>p            # Find files by name
-<leader>e            # Toggle file tree for structure
+<leader>o            # Find files by name
+<leader>f            # Toggle file tree for structure
 <leader>b            # Switch between open buffers
 <Tab>/<S-Tab>        # Quick buffer cycling
 ```
@@ -453,12 +457,12 @@ gd                   # Go to definition of symbol
 ### Essential Daily Commands
 | Command | Action | Category |
 |---------|--------|----------|
-| `<leader>p` | Find files | Navigation |
-| `<leader>f` | Live grep | Search |
-| `<leader>e` | Toggle file tree | Files |
+| `<leader>o` | Find files | Navigation |
+| `<leader>e` | Live grep | Search |
+| `<leader>f` | Toggle file tree | Files |
 | `<C-\>` | Toggle terminal | Terminal |
 | `<leader>cc` | Claude Code | AI |
-| `<leader>gS` | Stage buffer | Git |
+| `<leader>ghS` | Stage buffer | Git |
 | `<leader>w` | Save file | Files |
 | `gd` | Go to definition | LSP |
 | `<Tab>` | Next buffer | Navigation |
