@@ -46,6 +46,8 @@ def chat(messages: list[dict[str, Any]],
         headers={
             "Authorization": f"Bearer {cfg['key']}",
             "Content-Type": "application/json",
+            # Cloudflare blocks the default Python urllib user agent.
+            "User-Agent": "rex-agent/1.0",
         },
         method="POST",
     )

@@ -25,6 +25,26 @@ you ──▶ rex-agent ──▶ LLM API (OpenAI-compatible) ──▶ tool cal
   so Rex shows it working/blocked/idle in the session picker and on iPhone
 - **persistence**: `~/.local/share/rex-agent/<session>.json` (local only)
 
+## Running with Inkling Mini (Tinker)
+
+The `rex-agent` shell function (`bash_functions/rex-agent.bash`, sourced from
+`.bashrc`) wires the agent up to the free Tinker-hosted model — the same
+credential pattern as `fx` and `pi`:
+
+```sh
+rex-agent --session Onboarding --task "List the blocks in this session"
+```
+
+It exports:
+- `REX_AGENT_BASE_URL=https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1`
+- `REX_AGENT_MODEL=thinkingmachines/Inkling-2-Mini:peft:65536:free`
+- `REX_AGENT_API_KEY` from `TINKER_API_KEY` / `TINKER_API_KEY_REF` (via 1Password when unset)
+
+Override with `REX_AGENT_BASE_URL` / `REX_AGENT_MODEL` / `REX_AGENT_API_KEY`.
+Note: a plain urllib/Python user agent is blocked by Cloudflare in front of
+Tinker (HTTP 403, error 1010); `agent/llm.py` sends a non-default
+`User-Agent` to work around it.
+
 ## Requirements
 
 - `rex` on PATH with a running server (default `rex` CLI)
