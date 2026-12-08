@@ -1,0 +1,99 @@
+# rex-agent
+
+A lightweight, general-purpose LLM agent built on the **Rex** agent harness.
+Rex owns execution and orchestration (sessions, windows, blocks, events, status
+reporting, iPhone/remote access); the LLM owns reasoning and tool selection.
+This directory is the minimal custom code that connects them — a Python
+stdlib implementation. No fetching agents, no LangChain, no provider SDKs.
+
+## How it works
+
+```
+you ──▶ rex-agent ──▶ LLM API (OpenAI-compatible) ──▶ tool calls
+                        │
+                        ▼
+               rex_client.py ──▶ `rex` CLI ──▶ Rex server
+                                  (block.method, session.*, events)
+```
+
+- **reasoning**: straight `urllib` HTTP call to `/chat/completions`
+- **tools**: discovered from `rex api list --json`; pruned to an allowlist
+  (`agent/tools.py`); schema-driven; no hard-coded tool definitions
+- **execution**: via the `rex` CLI (`rex api call`, `block.method`) so the
+  agent inherits the Rex server's auth, session scoping and block lifecycle
+- **status**: the agent writes OSC 7501 (Program Status Protocol) to stdout,
+  so Rex shows it working/blocked/idle in the session picker and on iPhone
+- **persistence**: `~/.local/share/rex-agent/<session>.json` (local only)
+
+## Requirements
+
+- `rex` on PATH with a running server (default `rex` CLI)
+- Python 3.10+
+- An OpenAI-compatible chat-completions endpoint
+
+## Configuration (environment)
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `REX_AGENT_BASE_URL` | `https://api.openai.com/v1` | Endpoint base (include `/v1`) |
+| `REX_AGENT_API_KEY` | — | Required. Never printed. |
+| `REX_AGENT_MODEL` | `gpt-4o-mini` | Model name |
+| `REX_AGENT_STATE_DIR` | `~/.local/share/rex-agent` | Conversation state location |
+
+Example for a local OpenAI-compatible endpoint:
+
+```sh
+export REX_AGENT_BASE_URL="http://127.0.0.1:11434/v1"   # Ollama
+export REX_AGENT_API_KEY="not-needed"
+export REX_AGENT_MODEL="llama3.2"
+```
+
+## Usage
+
+```sh
+# from the repo root
+rex do agent/launch.lua                     # launches in a new split of the current session
+rex do agent/launch.lua REX_AGENT_TASK="list the blocks in this session"
+
+# or run directly
+cd agent
+python3 rex_agent.py --session Onboarding --block-id block:… --task "git status"
+python3 rex_agent.py --resume               # resume the saved conversation
+python3 rex_agent.py                        # interactive REPL
+```
+
+`launch.lua` is a Rex script (`rex do`) that opens a terminal split running
+the agent. It uses `rex.session.new_split` + `rex.layout.block` — the same
+native API as `rex do tests.lua`.
+
+Flags: `--session`, `--block-id`, `--model`, `--task`, `--resume`,
+`--max-iterations`, `--timeout`, `--allow-destructive`.
+
+### Guards
+
+- The tool registry is the allowlist; anything not listed is unreachable.
+- Destructive tools (`write`, block closes) require `--allow-destructive`.
+- Result size is capped (`MAX_RESULT_BYTES`).
+- The API key is never printed or included in tool results.
+
+### What the MVP does NOT do yet
+
+- No memory/skills, no subagents, no streaming output, no multi-session picking.
+- `--resume` stores full conversation + capped tool outputs in plaintext at
+  `~/.local/share/rex-agent/`; treat that file as sensitive. Delete it with
+  `--clear` or by removing the file.
+
+## Testing
+
+```sh
+cd agent
+python3 tests/mock_llm.py &   # mock OpenAI-compatible endpoint
+REX_AGENT_BASE_URL="http://127.0.0.1:<port>/v1" \
+REX_AGENT_API_KEY="mock" \
+REX_AGENT_MODEL="mock" \
+REX_AGENT_STATE_DIR=/tmp/rex-agent-state \
+python3 rex_agent.py --session Onboarding --block-id block:… --task "list the screen"
+```
+
+The mock returns a canned tool call first (`rex_block_format`), then a final
+message — this exercises the full loop without secrets.

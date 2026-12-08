@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""rex-agent — a lightweight, model-agnostic LLM agent on top of Rex.
+
+Rex owns execution and orchestration; the LLM owns reasoning.
+This file is the minimal reasoning loop that connects them.
+
+Usage:
+    rex-agent                      # interactive REPL
+    rex-agent --task "..."         # one-shot
+    rex-agent --resume             # resume previous conversation
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from typing import Any
+
+import llm
+import state
+import status
+import tools
+
+SYSTEM_PROMPT = """You are an assistant running inside Rex, a terminal-oriented agent harness.
+Rex executes commands, sessions and panes; you reason and plan.
+Use the rex_* tools to inspect and act on the Rex server. Rules:
+- Do not invent Rex capabilities; only use the tools provided.
+- Terminal block methods act on the terminal the agent is attached to.
+- When the user asks for something that needs execution, call the tools and report what you did.
+- Be concise in your final response. Keep terminal text trimmed.
+"""
+
+
+def build_ctx(args: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "session": args.session or "",
+        "block_id": args.block_id or "",
+        "allow_destructive": args.allow_destructive,
+    }
+
+
+def call_llm(messages: list[dict[str, Any]], tools_defs: list[dict[str, Any]], model: str | None,
+             max_tokens: int | None = None):
+    return llm.chat(messages, tools=tools_defs, timeout=120.0)
+
+
+def main():
+    p = argparse.ArgumentParser(description="Rex agent: LLM reasoning over the Rex harness")
+    p.add_argument("--session", default="", help="Rex session label/ID to attach to (default: current session)")
+    p.add_argument("--block-id", default="", help="Block ID to attach to (block tools)")
+    p.add_argument("--model", default=None, help="Override REX_AGENT_MODEL")
+    p.add_argument("--task", default="", help="One-shot task; non-interactive")
+    p.add_argument("--resume", action="store_true", help="Resume the previous conversation")
+    p.add_argument("--max-iterations", type=int, default=12)
+    p.add_argument("--timeout", type=float, default=600.0, help="Wall-clock budget in seconds")
+    p.add_argument("--allow-destructive", action="store_true",
+                   help="Allow destructive Rex operations (write, block.close-like actions)")
+    p.add_argument("--system", default=SYSTEM_PROMPT, help="System prompt")
+    args = p.parse_args()
+
+    registry = tools.ToolRegistry()
+    ctx = build_ctx(args)
+    tool_defs = registry.tool_definitions()
+
+    messages: list[dict[str, Any]] = []
+    if args.resume:
+        messages = state.load(args.session or "default")
+    messages = [{"role": "system", "content": args.system}] + messages
+
+    if args.task:
+        messages.append({"role": "user", "content": args.task})
+        run_once(messages, registry, ctx, tool_defs, model=args.model,
+                 max_iterations=args.max_iterations, timeout=args.timeout)
+        state.save(args.session or "default", messages[1:])
+        return 0
+
+    # Interactive REPL
+    status.idle("ready")
+    while True:
+        try:
+            line = input("rex-agent> ").strip()
+        except EOFError:
+            print()
+            break
+        except KeyboardInterrupt:
+            print("\ninterrupted")
+            break
+        if not line:
+            continue
+        if line in (":q", ":quit", "exit", "quit"):
+            break
+        if line == ":resume":
+            messages[1:] = state.load(args.session or "default")
+            print(f"(resumed {len(messages) - 1} messages)")
+            continue
+        if line == ":clear":
+            messages = messages[:1]
+            print("(conversation cleared)")
+            continue
+        messages.append({"role": "user", "content": line})
+        try:
+            run_once(messages, registry, ctx, tool_defs, model=args.model,
+                     max_iterations=args.max_iterations, timeout=args.timeout)
+        except Exception as e:
+            print(f"agent error: {e}", file=sys.stderr)
+        state.save(args.session or "default", messages[1:])
+    return 0
+
+
+def run_once(messages: list[dict[str, Any]], registry: tools.ToolRegistry, ctx: dict[str, Any],
+             tool_defs: list[dict[str, Any]], model: str | None, max_iterations: int, timeout: float):
+    start = time.monotonic()
+    iteration = 0
+    while True:
+        iteration += 1
+        if iteration > max_iterations:
+            print(f"(stopped after {max_iterations} iterations)", file=sys.stderr)
+            break
+        if time.monotonic() - start > timeout:
+            print(f"(stopped after {timeout}s budget)", file=sys.stderr)
+            break
+
+        status.working(f"iter {iteration}", progress=min(95, iteration * 10))
+        resp = call_llm(messages, tool_defs, model)
+        message = (resp.get("choices") or [{}])[0].get("message") or {}
+        msg_tool_calls = message.get("tool_calls")
+
+        if not msg_tool_calls:
+            content = message.get("content") or ""
+            print(content)
+            status.idle("ready")
+            messages.append({"role": "assistant", "content": content})
+            return
+
+        messages.append({
+            "role": "assistant",
+            "content": message.get("content") or "",
+            "tool_calls": msg_tool_calls,
+        })
+        for call in msg_tool_calls:
+            name = call["function"]["name"]
+            args = {}
+            try:
+                args = json.loads(call["function"].get("arguments") or "{}")
+            except json.JSONDecodeError:
+                args = {}
+            print(f"→ {name}({json.dumps(args)[:200]})", file=sys.stderr)
+            result = registry.dispatch(name, args, ctx)
+            print(f"  ok={result.get('ok')}" + ("" if result.get("ok") else f": {result.get('error')}"), file=sys.stderr)
+            messages.append({
+                "role": "tool",
+                "tool_call_id": call.get("id"),
+                "content": json.dumps(result),
+            })
+
+
+if __name__ == "__main__":
+    sys.exit(main())
