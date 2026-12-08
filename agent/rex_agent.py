@@ -30,7 +30,7 @@ to read and inspect the local filesystem. Rules:
 - Do not invent Rex capabilities; only use the tools provided.
 - Terminal block methods act on the terminal the agent is attached to.
 - local_exec runs one allowlisted read-only command (e.g. rg/grep/git/ls/cat);
-  prefer it over guessing about files.
+  use it to locate and inspect files — do not guess at paths.
 - When the user asks for something that needs execution, call the tools and report what you did.
 - Be concise in your final response. Keep terminal text trimmed.
 """

@@ -132,7 +132,7 @@ def tool_definitions() -> list[dict[str, Any]]:
                 "description": "Read a local text file (capped at 12KB). Returns content; credential-like paths are refused.",
                 "parameters": {
                     "type": "object",
-                    "properties": {"path": {"type": "string", "description": "Absolute or ~-relative path"}},
+                    "properties": {"path": {"type": "string", "description": "Path discovered via local_exec/grep (do not guess)"}},
                     "required": ["path"],
                 },
             },
@@ -145,7 +145,7 @@ def tool_definitions() -> list[dict[str, Any]]:
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "command": {"type": "string", "description": "e.g. 'rg -n shortcuts ~/.hammerspoon/init.lua'"},
+                        "command": {"type": "string", "description": "e.g. 'rg -n shortcuts .'"},
                         "cwd": {"type": "string", "description": "Optional working directory"},
                     },
                     "required": ["command"],
