@@ -23,17 +23,24 @@ import state
 import status
 import tools
 
-SYSTEM_PROMPT = """You are an assistant running inside Rex, a terminal-oriented agent harness.
-Rex executes commands, sessions and panes; you reason and plan.
-Use the rex_* tools to inspect and act on the Rex server, and the local_* tools
-to read and inspect the local filesystem. Rules:
-- Do not invent Rex capabilities; only use the tools provided.
+REX_ONLY_PROMPT = """You are an assistant running inside Rex, a terminal-oriented agent harness.
+Rex owns execution, sessions and panes; you reason and plan.
+You have ONLY the rex_* tools — Rex server tools and block tools. You cannot
+read files or run shell commands. Rules:
+- Do not invent tools or capabilities beyond what is provided.
 - Terminal block methods act on the terminal the agent is attached to.
-- local_exec runs one allowlisted read-only command (e.g. rg/grep/git/ls/cat);
-  use it to locate and inspect files — do not guess at paths.
-- When the user asks for something that needs execution, call the tools and report what you did.
-- Be concise in your final response. Keep terminal text trimmed.
+- When the user asks for something that needs execution, say what you can do
+  with Rex and report honestly what you cannot do.
+- Be concise in your final response.
 """
+
+LOCAL_TOOLS_SUFFIX = """
+You also have local_* tools for the local host:
+- local_read: read a file (capped 12KB; credential-like paths refused).
+- local_exec: run one allowlisted read-only command (rg/grep/find/git/ls/cat/...);
+  use it to locate and inspect files — do not guess at paths.
+"""
+
 
 
 def build_ctx(args: argparse.Namespace) -> dict[str, Any]:
@@ -42,6 +49,7 @@ def build_ctx(args: argparse.Namespace) -> dict[str, Any]:
         "block_id": args.block_id or "",
         "allow_destructive": args.allow_destructive,
         "allow_exec": args.allow_exec,
+        "local_tools": args.local_tools,
     }
 
 
@@ -62,13 +70,22 @@ def main():
     p.add_argument("--allow-destructive", action="store_true",
                    help="Allow destructive Rex operations (write, block.close-like actions)")
     p.add_argument("--allow-exec", action="store_true",
-                   help="Allow local_exec to run commands beyond the read-only allowlist")
-    p.add_argument("--system", default=SYSTEM_PROMPT, help="System prompt")
+                   help="Allow local_exec to run commands beyond the read-only allowlist (requires --local-tools)")
+    p.add_argument("--local-tools", action="store_true",
+                   help="Also expose local file/shell tools (local_read, local_exec) — NOT the default; default is Rex-only")
+    p.add_argument("--system", default=None, help="System prompt (default: Rex-only; local variant appended with --local-tools)")
     args = p.parse_args()
+
+    if args.allow_exec and not args.local_tools:
+        print("--allow-exec has no effect without --local-tools (default is Rex-only)", file=sys.stderr)
+    system = REX_ONLY_PROMPT if not args.local_tools else REX_ONLY_PROMPT + LOCAL_TOOLS_SUFFIX
+    args.system = args.system or system
 
     registry = tools.ToolRegistry()
     ctx = build_ctx(args)
-    tool_defs = registry.tool_definitions(ctx) + local_tools.tool_definitions()
+    tool_defs = registry.tool_definitions(ctx)
+    if args.local_tools:
+        tool_defs = tool_defs + local_tools.tool_definitions()
 
     messages: list[dict[str, Any]] = []
     if args.resume:
@@ -158,8 +175,10 @@ def run_once(messages: list[dict[str, Any]], registry: tools.ToolRegistry, ctx: 
             except json.JSONDecodeError:
                 args = {}
             print(f"→ {name}({json.dumps(args)[:200]})", file=sys.stderr)
-            if name.startswith("local_"):
+            if name.startswith("local_") and ctx.get("local_tools"):
                 result = local_tools.dispatch_local(name, args, ctx.get("allow_exec", False))
+            elif name.startswith("local_"):
+                result = {"ok": False, "error": "local tools are not enabled (use --local-tools)"}
             else:
                 result = registry.dispatch(name, args, ctx)
             print(f"  ok={result.get('ok')}" + ("" if result.get("ok") else f": {result.get('error')}"), file=sys.stderr)
