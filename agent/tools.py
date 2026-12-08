@@ -113,9 +113,17 @@ class ToolRegistry:
         if missing:
             raise RuntimeError(f"block tools not provided: {missing}")
 
-    def tool_definitions(self) -> list[dict[str, Any]]:
+    def tool_definitions(self, ctx: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+        ctx = ctx or {}
+        has_block = bool(ctx.get("block_id"))
         defs = []
         for method, schema in self.methods.items():
+            # Tools that require a block to exist in the session: hide them
+            # from the model entirely when we have no block context rather
+            # than advertise a tool that can never succeed.
+            if method == "session.focus_block" and not has_block:
+                continue
+            
             defs.append({
                 "type": "function",
                 "function": {
@@ -124,6 +132,8 @@ class ToolRegistry:
                     "parameters": schema,
                 },
             })
+        if not has_block:
+            return defs  # block tools are all hidden without a block context
         for method, schema in self.blocks.items():
             defs.append({
                 "type": "function",
@@ -162,6 +172,11 @@ class ToolRegistry:
         if method in DESTRUCTIVE and not allow_destructive:
             return {"ok": False, "error": f"{method} is destructive; requires --allow-destructive"}
         call_args = dict(args or {})
+        if method == "session.focus_block":
+            if not block_id:
+                return {"ok": False, "error": "no block context (block_id missing)"}
+            call_args["block_id"] = block_id
+
         if method not in {"session.create", "session.new_block", "session.new_split", "server.status"}:
             if session and not str(session).startswith("session:"):
                 pass  # the CLI resolves the label via -s; session_id is filled in by the CLI

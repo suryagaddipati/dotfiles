@@ -61,7 +61,7 @@ def main():
 
     registry = tools.ToolRegistry()
     ctx = build_ctx(args)
-    tool_defs = registry.tool_definitions()
+    tool_defs = registry.tool_definitions(ctx)
 
     messages: list[dict[str, Any]] = []
     if args.resume:
@@ -108,10 +108,15 @@ def main():
     return 0
 
 
+def _fingerprint(name: str, args: dict[str, Any]) -> str:
+    return json.dumps({"n": name, "a": args}, sort_keys=True)
+
+
 def run_once(messages: list[dict[str, Any]], registry: tools.ToolRegistry, ctx: dict[str, Any],
              tool_defs: list[dict[str, Any]], model: str | None, max_iterations: int, timeout: float):
     start = time.monotonic()
     iteration = 0
+    fails: dict[str, int] = {}
     while True:
         iteration += 1
         if iteration > max_iterations:
@@ -153,6 +158,16 @@ def run_once(messages: list[dict[str, Any]], registry: tools.ToolRegistry, ctx: 
                 "tool_call_id": call.get("id"),
                 "content": json.dumps(result),
             })
+            if result.get("ok"):
+                fails.clear()
+            else:
+                fp = _fingerprint(name, args)
+                fails[fp] = fails.get(fp, 0) + 1
+                if fails[fp] >= 3:
+                    note = (f"(stopped: repeated failing call {name}({json.dumps(args)[:120]}))")
+                    print(note, file=sys.stderr)
+                    messages.append({"role": "user", "content": note + ". Summarize what you found so far instead of retrying."})
+                    return
 
 
 if __name__ == "__main__":
