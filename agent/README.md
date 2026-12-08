@@ -25,6 +25,22 @@ you ──▶ rex-agent ──▶ LLM API (OpenAI-compatible) ──▶ tool cal
   so Rex shows it working/blocked/idle in the session picker and on iPhone
 - **persistence**: `~/.local/share/rex-agent/<session>.json` (local only)
 
+## Local file/shell tools
+
+Besides the Rex *server* tools (`rex_*`) and block tools (`rex_block_*`), the agent
+gets two local tools from `agent/local_tools.py`:
+
+- `local_read(path)` — read a file (capped at 12KB). Credential-like paths are
+  refused (`.ssh`, `.aws`, `.config/op`, `*.pem/*.key/*.p12/*.p8/*.tfstate`).
+- `local_exec(command, cwd?)` — run a single command, no shell features.
+  Allowed by default: `rg`, `grep`, `find`, `ls`, `tree`, `cat`, `head`, `tail`,
+  `wc`, `stat`, `file`, `date`, `pwd`, `jq`, `which`, `type`, `readlink`, `du`, `df`,
+  `git status/log/diff/show/blame/branch/rev-parse/ls-files`.
+  Anything else requires `--allow-exec`.
+
+Each command runs with a 10s cap, excluded from the environment the keys and
+secrets (`*_KEY`, `*_TOKEN`, `*_SECRET`), and output capped at 12KB.
+
 ## Running with Inkling Mini (Tinker)
 
 The `rex-agent` shell function (`bash_functions/rex-agent.bash`, sourced from

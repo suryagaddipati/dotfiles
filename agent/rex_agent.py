@@ -18,15 +18,19 @@ import time
 from typing import Any
 
 import llm
+import local_tools
 import state
 import status
 import tools
 
 SYSTEM_PROMPT = """You are an assistant running inside Rex, a terminal-oriented agent harness.
 Rex executes commands, sessions and panes; you reason and plan.
-Use the rex_* tools to inspect and act on the Rex server. Rules:
+Use the rex_* tools to inspect and act on the Rex server, and the local_* tools
+to read and inspect the local filesystem. Rules:
 - Do not invent Rex capabilities; only use the tools provided.
 - Terminal block methods act on the terminal the agent is attached to.
+- local_exec runs one allowlisted read-only command (e.g. rg/grep/git/ls/cat);
+  prefer it over guessing about files.
 - When the user asks for something that needs execution, call the tools and report what you did.
 - Be concise in your final response. Keep terminal text trimmed.
 """
@@ -37,6 +41,7 @@ def build_ctx(args: argparse.Namespace) -> dict[str, Any]:
         "session": args.session or "",
         "block_id": args.block_id or "",
         "allow_destructive": args.allow_destructive,
+        "allow_exec": args.allow_exec,
     }
 
 
@@ -56,12 +61,14 @@ def main():
     p.add_argument("--timeout", type=float, default=600.0, help="Wall-clock budget in seconds")
     p.add_argument("--allow-destructive", action="store_true",
                    help="Allow destructive Rex operations (write, block.close-like actions)")
+    p.add_argument("--allow-exec", action="store_true",
+                   help="Allow local_exec to run commands beyond the read-only allowlist")
     p.add_argument("--system", default=SYSTEM_PROMPT, help="System prompt")
     args = p.parse_args()
 
     registry = tools.ToolRegistry()
     ctx = build_ctx(args)
-    tool_defs = registry.tool_definitions(ctx)
+    tool_defs = registry.tool_definitions(ctx) + local_tools.tool_definitions()
 
     messages: list[dict[str, Any]] = []
     if args.resume:
@@ -151,7 +158,10 @@ def run_once(messages: list[dict[str, Any]], registry: tools.ToolRegistry, ctx: 
             except json.JSONDecodeError:
                 args = {}
             print(f"→ {name}({json.dumps(args)[:200]})", file=sys.stderr)
-            result = registry.dispatch(name, args, ctx)
+            if name.startswith("local_"):
+                result = local_tools.dispatch_local(name, args, ctx.get("allow_exec", False))
+            else:
+                result = registry.dispatch(name, args, ctx)
             print(f"  ok={result.get('ok')}" + ("" if result.get("ok") else f": {result.get('error')}"), file=sys.stderr)
             messages.append({
                 "role": "tool",
